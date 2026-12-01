@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escalas de valoración · TAPSD</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --ink:#1d2433; --muted:#5b6678; --line:#dde3ec;
+  --katz:#2f80ed; --pfeiffer:#8e44ad; --downton:#e67e22; --tinetti:#27ae60; --yesavage:#d6336c;
+  --ok:#1f9d55; --warn:#d98b00; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header.top{background:#1d2433;color:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+header.top h1{font-size:18px;margin:0;font-weight:700}
+header.top .user{font-size:15px;opacity:.9;text-align:right}
+header.top .user button{margin-left:8px;background:transparent;border:1px solid #ffffff66;color:#fff;border-radius:8px;padding:4px 10px;font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 2px 10px #1d24330f;margin-bottom:16px}
+h2{margin:0 0 6px;font-size:24px}
+h3{margin:18px 0 8px;font-size:18px}
+p.muted,.muted{color:var(--muted)}
+label.big{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;padding:14px;border:2px solid var(--line);border-radius:12px;background:#fff}
+input[type=text]:focus{outline:none;border-color:var(--katz)}
+.btn{display:inline-block;border:none;border-radius:12px;padding:13px 20px;font-weight:700;background:#1d2433;color:#fff}
+.btn.sec{background:#e8ecf3;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--muted);padding:13px 8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tile{position:relative;border:none;border-radius:18px;color:#fff;text-align:left;padding:20px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 14px #1d243322;transition:transform .12s}
+.tile:hover{transform:translateY(-3px)}
+.tile .t-name{font-size:22px;font-weight:800}
+.tile .t-sub{font-size:15px;opacity:.95}
+.tile .t-status{font-size:14px;background:#ffffff2e;border-radius:10px;padding:6px 10px;align-self:flex-start;font-weight:600}
+.tile .t-icon{font-size:34px;line-height:1}
+.tile.done::after{content:"✓";position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;background:#fff;color:#1f9d55;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:20px}
+.progress{height:8px;background:#e8ecf3;border-radius:8px;overflow:hidden;margin:4px 0 16px}
+.progress>div{height:100%;border-radius:8px;transition:width .2s}
+.qtopic{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ask{font-size:15px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+.say{font-size:22px;font-weight:700;background:#f7f9fc;border-left:6px solid var(--katz);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.hintbtn{background:#fff7e0;border:2px solid #f3d27a;color:#7a5600;border-radius:12px;padding:9px 14px;font-weight:700}
+.hint{display:none;background:#fff7e0;border-radius:12px;padding:12px 14px;margin-top:10px;color:#5c4300}
+.hint.show{display:block}
+.opts{display:grid;gap:10px;margin:18px 0 6px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;text-align:left;display:flex;gap:12px;align-items:flex-start}
+.opt .dot{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #9aa6b8;margin-top:2px}
+.opt.multi .dot{border-radius:6px}
+.opt b{display:block}
+.opt span.d{color:var(--muted);font-size:15px}
+.opt.sel{border-color:var(--c,#1d2433);background:color-mix(in srgb,var(--c,#1d2433) 8%,#fff)}
+.opt.sel .dot{background:var(--c,#1d2433);border-color:var(--c,#1d2433);box-shadow:inset 0 0 0 3px #fff}
+.navq{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.result-big{font-size:44px;font-weight:900;margin:6px 0}
+.badge{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:800;color:#fff}
+.b-ok{background:var(--ok)}.b-warn{background:var(--warn)}.b-bad{background:var(--bad)}.b-grey{background:#7b8696}
+ul.clean{padding-left:20px;margin:8px 0}
+ul.clean li{margin:4px 0}
+.notice{background:#fdecea;border-radius:12px;padding:12px 14px;color:#7d1f15;margin:12px 0}
+.info{background:#eaf2fe;border-radius:12px;padding:12px 14px;color:#173a6b;margin:12px 0}
+table.sum{width:100%;border-collapse:collapse;margin:10px 0}
+table.sum td,table.sum th{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left;vertical-align:top}
+table.sum th{font-size:14px;color:var(--muted);text-transform:uppercase}
+.hist{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;gap:10px}
+.hist:last-child{border-bottom:none}
+.final-bar{position:sticky;bottom:0;background:linear-gradient(#f4f6fa00,#f4f6fa 30%);padding:18px 0 6px}
+.small{font-size:14px}
+@media print{
+  header.top,.noprint{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Escalas de valoración · TAPSD</h1><div class="user" id="userbox"></div></div></header>
+<main class="wrap" id="app"></main>
+
+<script>
+/* =========================================================
+   DATOS DE LOS TEST
+   ========================================================= */
+const SN = [{label:"Lo hace solo/a",desc:"Independiente",v:0},{label:"Necesita ayuda",desc:"Dependiente",v:1}];
+const OKKO = [{label:"Correcta",v:0},{label:"Incorrecta",v:1}];
+const YN = [{label:"Sí",v:"si"},{label:"No",v:"no"}];
+
+const TESTS = {
+  katz:{
+    name:"Katz", sub:"Actividades de la vida diaria", icon:"🛁", color:"var(--katz)", hex:"#2f80ed",
+    intro:{
+      mide:"Si la persona puede hacer sola las actividades básicas del día a día: ducharse, vestirse, ir al baño, moverse, controlar la orina y las heces, y comer.",
+      tips:["Pregunta con calma y con palabras sencillas.","Si la persona tiene problemas de memoria, confirma las respuestas con la familia o el cuidador.","Lo que cuenta es lo que hace normalmente, no lo que podría hacer."]
+    },
+    items:[
+      {id:"bano",tema:"Baño",say:"¿Se ducha o se baña usted solo/a, o necesita que alguien le ayude?",
+       hint:"Si solo necesita ayuda para lavarse UNA zona (por ejemplo, la espalda), cuenta como que lo hace solo/a. Si necesita ayuda para entrar o salir de la ducha, o para lavarse más de una zona, marca «Necesita ayuda».",opts:SN},
+      {id:"vestido",tema:"Vestido",say:"¿Coge usted la ropa del armario y se viste solo/a? ¿Puede abrocharse los botones?",
+       hint:"Atarse los cordones de los zapatos NO cuenta. Si no se viste solo/a o se queda a medio vestir, marca «Necesita ayuda».",opts:SN},
+      {id:"wc",tema:"Uso del WC",say:"¿Va usted solo/a al baño? ¿Se limpia y se coloca la ropa después?",
+       hint:"Si necesita que le acompañen, le ayuden a limpiarse o a colocarse la ropa, marca «Necesita ayuda».",opts:SN},
+      {id:"movilidad",tema:"Movilidad",say:"¿Se levanta y se acuesta en la cama sin ayuda? ¿Y se sienta y se levanta de una silla?",
+       hint:"Si necesita ayuda para cualquiera de estos movimientos, o directamente no los hace, marca «Necesita ayuda».",opts:SN},
+      {id:"continencia",tema:"Continencia",say:"¿Se le escapa alguna vez la orina o las heces, aunque sea un poco?",
+       hint:"Pregúntalo con naturalidad y respeto, sin prisas. Cualquier escape, aunque sea de vez en cuando, cuenta como «Necesita ayuda». Si usa pañal o compresa por escapes, también.",opts:SN},
+      {id:"alimentacion",tema:"Alimentación",say:"¿Come usted solo/a? ¿Se lleva la comida del plato a la boca?",
+       hint:"Que le corten la carne NO cuenta. Si hay que darle de comer o se alimenta por sonda, marca «Necesita ayuda».",opts:SN}
+    ]
+  },
+  pfeiffer:{
+    name:"Pfeiffer", sub:"Memoria y orientación", icon:"🧠", color:"var(--pfeiffer)", hex:"#8e44ad",
+    intro:{
+      mide:"Si la persona tiene problemas de memoria u orientación (deterioro cognitivo).",
+      tips:["Busca un sitio tranquilo, sin ruido.","No le ayudes ni le des pistas: anota lo que conteste.","Ten a mano su ficha o pregunta a la familia para comprobar datos como el teléfono o la edad.","Primero te preguntará por su nivel de estudios, porque cambia la forma de corregir."]
+    },
+    items:[
+      {id:"edu",tema:"Antes de empezar",say:"¿Hasta qué curso llegó a estudiar?",
+       hint:"Con pocos estudios se permite un error más; con estudios universitarios, un error menos. La app lo corrige sola.",
+       opts:[{label:"Sin estudios o estudios elementales",desc:"Escuela básica",v:"bajo"},{label:"Estudios medios",desc:"Bachiller, FP, oficios…",v:"medio"},{label:"Estudios universitarios",v:"alto"}]},
+      {id:"p1",tema:"Pregunta 1 de 10",say:"¿Qué día es hoy? Dígame el día, el mes y el año.",hint:"Tiene que acertar las tres cosas: día, mes y año. Si falla una, es incorrecta.",opts:OKKO},
+      {id:"p2",tema:"Pregunta 2 de 10",say:"¿Qué día de la semana es hoy?",hint:"Lunes, martes, miércoles…",opts:OKKO},
+      {id:"p3",tema:"Pregunta 3 de 10",say:"¿Dónde estamos ahora?",hint:"Vale cualquier respuesta correcta: «en mi casa», «en el centro de día», «en la residencia», «en el centro de salud»…",opts:OKKO},
+      {id:"p4",tema:"Pregunta 4 de 10",say:"¿Cuál es su número de teléfono?",hint:"Si no tiene teléfono, pregúntale su dirección completa. Compruébalo con su ficha o con la familia.",opts:OKKO},
+      {id:"p5",tema:"Pregunta 5 de 10",say:"¿Cuántos años tiene?",hint:"Compruébalo con su fecha de nacimiento.",opts:OKKO},
+      {id:"p6",tema:"Pregunta 6 de 10",say:"¿Dónde nació usted?",hint:"Puede decir el pueblo, la ciudad o la provincia.",opts:OKKO},
+      {id:"p7",tema:"Pregunta 7 de 10",say:"¿Cómo se llama el presidente del Gobierno?",hint:"Es el presidente del Gobierno de España actual.",opts:OKKO},
+      {id:"p8",tema:"Pregunta 8 de 10",say:"¿Y quién era el presidente antes que él?",hint:"El presidente del Gobierno anterior al actual.",opts:OKKO},
+      {id:"p9",tema:"Pregunta 9 de 10",say:"¿Cuál era el apellido de su madre antes de casarse?",hint:"Es el nombre de soltera de su madre. Si dudas, compruébalo con la familia.",opts:OKKO},
+      {id:"p10",tema:"Pregunta 10 de 10",say:"Vamos a hacer una cuenta: empiece en 29 y vaya restando de 3 en 3, hasta que yo le diga.",hint:"La serie correcta es: 29, 26, 23, 20, 17, 14, 11, 8, 5, 2. Un solo error ya cuenta como incorrecta.",opts:OKKO}
+    ]
+  },
+  downton:{
+    name:"Downton", sub:"Riesgo de caídas", icon:"⚠️", color:"var(--downton)", hex:"#e67e22",
+    intro:{
+      mide:"El riesgo que tiene la persona de caerse, según sus caídas anteriores, su medicación, sus sentidos, su orientación y su forma de caminar.",
+      tips:["Pide que te enseñe las cajas de la medicación o mira su hoja de tratamiento.","Pregunta también a la familia por caídas anteriores.","Para la última pregunta tendrás que verle caminar unos pasos."]
+    },
+    items:[
+      {id:"caidas",tema:"Caídas previas",say:"¿Se ha caído alguna vez?",hint:"Cuenta cualquier caída anterior, aunque no se hiciera daño. Pregúntalo también a la familia.",
+       opts:[{label:"Sí",desc:"Ha tenido una o más caídas",v:1},{label:"No",desc:"Nunca se ha caído",v:0}]},
+      {id:"med",tema:"Medicación",say:"¿Qué medicación toma? ¿Me puede enseñar las cajas?",multi:true,
+       hint:"Marca todos los grupos que tome. Cada grupo cuenta una sola vez, aunque tome dos pastillas del mismo grupo (por ejemplo, dos para la tensión). Si dudas de un medicamento, mira el prospecto o pregunta a la enfermera.",
+       opts:[{label:"No toma medicación",v:"ninguno",excl:true},
+             {label:"Tranquilizantes o sedantes",desc:"Para dormir o para los nervios: lorazepam, diazepam, lormetazepam, quetiapina, haloperidol…",v:"tranq"},
+             {label:"Diuréticos",desc:"La pastilla «para orinar»: furosemida, hidroclorotiazida…",v:"diur"},
+             {label:"Para la tensión (no diuréticos)",desc:"Enalapril, losartán, amlodipino, bisoprolol, tamsulosina…",v:"hipo"},
+             {label:"Para el Parkinson",desc:"Levodopa (Sinemet), rasagilina…",v:"park"},
+             {label:"Antidepresivos",desc:"Sertralina, escitalopram, mirtazapina, trazodona…",v:"antid"},
+             {label:"Otros medicamentos",desc:"Cualquier otro: omeprazol, paracetamol, metformina…",v:"otros"}]},
+      {id:"def",tema:"Vista, oído y movilidad",say:"¿Ve usted bien? ¿Y oye bien? ¿Tiene algún brazo o pierna débil o paralizado?",multi:true,
+       hint:"Si con sus gafas o su audífono ve u oye bien, no lo marques. Marca «Brazos o piernas» si tiene debilidad o parálisis, por ejemplo después de un ictus.",
+       opts:[{label:"No tiene ningún problema",v:"ninguno",excl:true},
+             {label:"Ve mal",desc:"Alteración importante de la vista",v:"vista"},
+             {label:"Oye mal",desc:"Alteración importante del oído",v:"oido"},
+             {label:"Brazos o piernas",desc:"Debilidad o parálisis (ictus…)",v:"ext"}]},
+      {id:"mental",tema:"Estado mental",say:"Observa: ¿sabe qué día es, dónde está y quién es?",hint:"Si ya has pasado el test de Pfeiffer, úsalo para ayudarte. Si está desorientado/a o confuso/a, marca «Confuso/a».",
+       opts:[{label:"Orientado/a",desc:"Sabe el día, el lugar y quién es",v:0},{label:"Confuso/a",desc:"Desorientado/a o confuso/a",v:1}]},
+      {id:"marcha",tema:"Forma de caminar",say:"«¿Puede caminar unos pasos para que le vea?» Observa cómo camina.",
+       hint:"Si lleva bastón o andador, deja que lo use. Si se le olvida usarlo o camina con inestabilidad, marca «Insegura».",
+       opts:[{label:"Normal",desc:"Camina seguro/a y sin ayuda",v:"normal"},
+             {label:"Segura con ayuda",desc:"Con bastón, andador o muletas, y camina seguro/a",v:"ayuda"},
+             {label:"Insegura",desc:"Inestable, con o sin ayuda, u olvida usar la ayuda",v:"insegura"},
+             {label:"No camina",v:"imposible"}]}
+    ]
+  },
+  tinetti:{
+    name:"Tinetti", sub:"Equilibrio y marcha", icon:"🚶", color:"var(--tinetti)", hex:"#27ae60",
+    intro:{
+      mide:"Cómo está el equilibrio de la persona (sentada, de pie, girando…) y cómo camina. Sirve para ver el riesgo de caídas.",
+      tips:["SEGURIDAD: ponte siempre a su lado o detrás, preparado/a para sujetarle.","Haz las pruebas de ojos cerrados y de un solo pie cerca de una pared.","Necesitas: una silla sin brazos, un pasillo de 3-4 metros y un objeto pequeño (un bolígrafo).","Si la persona no puede ponerse de pie, no hagas la prueba: pulsa «No se puede realizar»."],
+      cannot:true
+    },
+    items:[
+      {id:"e1",tema:"Equilibrio · 1 de 13",ask:"Pídele:",say:"«Siéntese en esta silla, por favor.»",hint:"Observa si se mantiene recto/a y estable estando sentado/a.",
+       opts:[{label:"Normal",desc:"Se mantiene estable",v:"N"},{label:"Adaptada",desc:"Necesita agarrarse a la silla",v:"A"},{label:"Anormal",desc:"Se inclina o se resbala de la silla",v:"X"}]},
+      {id:"e2",tema:"Equilibrio · 2 de 13",ask:"Pídele:",say:"«Levántese de la silla, sin apoyar los brazos si puede.»",hint:"Fíjate si lo hace de una vez o si necesita impulsarse.",
+       opts:[{label:"Normal",desc:"Se levanta de una vez, sin apoyarse",v:"N"},{label:"Adaptada",desc:"Usa los brazos o se echa hacia delante antes de levantarse",v:"A"},{label:"Anormal",desc:"Varios intentos sin conseguirlo, o necesita ayuda de otra persona",v:"X"}]},
+      {id:"e3",tema:"Equilibrio · 3 de 13",ask:"Observa:",say:"Los primeros 3-5 segundos después de ponerse de pie.",hint:"Mira si se queda quieto/a o si se tambalea.",
+       opts:[{label:"Normal",desc:"Estable, no se mueve ni se apoya",v:"N"},{label:"Adaptada",desc:"Estable, pero necesita bastón u otro apoyo",v:"A"},{label:"Anormal",desc:"Se tambalea o se mueve",v:"X"}]},
+      {id:"e4",tema:"Equilibrio · 4 de 13",ask:"Pídele:",say:"«Quédese de pie con los pies juntos.»",hint:"Observa si aguanta sin agarrarse a nada.",
+       opts:[{label:"Normal",desc:"Estable, sin apoyarse",v:"N"},{label:"Adaptada",desc:"No puede mantener los pies juntos",v:"A"},{label:"Anormal",desc:"Se tambalea o se agarra a algo",v:"X"}]},
+      {id:"e5",tema:"Equilibrio · 5 de 13",ask:"Pídele:",say:"«Ahora cierre los ojos un momento.»",hint:"Hazlo cerca de una pared y ponte a su lado para sujetarle si hace falta.",
+       opts:[{label:"Normal",desc:"Estable, sin apoyarse",v:"N"},{label:"Adaptada",desc:"Estable solo con los pies separados",v:"A"},{label:"Anormal",desc:"Se tambalea o necesita agarrarse",v:"X"}]},
+      {id:"e6",tema:"Equilibrio · 6 de 13",ask:"Pídele:",say:"«Dé una vuelta completa sobre sí mismo/a.»",hint:"Observa los pasos y si pierde el equilibrio al girar.",
+       opts:[{label:"Normal",desc:"Gira sin agarrarse ni tambalearse",v:"N"},{label:"Adaptada",desc:"Pasos discontinuos: apoya un pie entero antes de levantar el otro",v:"A"},{label:"Anormal",desc:"Se tambalea o necesita agarrarse",v:"X"}]},
+      {id:"e7",tema:"Equilibrio · 7 de 13",ask:"Haz tú:",say:"Con la persona de pie, dale un empujón SUAVE en el pecho con la palma de la mano.",hint:"Avísale antes. Ponte detrás o a su lado para sujetarle. El empujón tiene que ser muy suave.",
+       opts:[{label:"Normal",desc:"Se mantiene estable",v:"N"},{label:"Adaptada",desc:"Se desplaza, pero recupera el equilibrio",v:"A"},{label:"Anormal",desc:"Se caería si no le sujetas",v:"X"}]},
+      {id:"e8",tema:"Equilibrio · 8 de 13",ask:"Pídele:",say:"«Gire la cabeza hacia un lado y hacia el otro.»",hint:"Pregúntale si se marea o le duele.",
+       opts:[{label:"Normal",desc:"Gira sin caerse, sin tambalearse y sin dolor",v:"N"},{label:"Adaptada",desc:"Gira menos, pero sin mareo, inestabilidad ni dolor",v:"A"},{label:"Anormal",desc:"Se tambalea o tiene dolor al girar",v:"X"}]},
+      {id:"e9",tema:"Equilibrio · 9 de 13",ask:"Pídele:",say:"«Póngase sobre un solo pie durante 5 segundos.»",hint:"Junto a una pared. Cuenta los 5 segundos en voz alta.",
+       opts:[{label:"Normal",desc:"Aguanta 5 segundos sin apoyarse",v:"N"},{label:"Anormal",desc:"No puede",v:"X"}]},
+      {id:"e10",tema:"Equilibrio · 10 de 13",ask:"Pídele:",say:"«Mire hacia el techo, echando la cabeza hacia atrás.»",hint:"Observa si puede estirar el cuello y si se tambalea.",
+       opts:[{label:"Normal",desc:"Estira bien el cuello, sin apoyarse ni tambalearse",v:"N"},{label:"Adaptada",desc:"Lo estira menos de lo normal o necesita apoyarse",v:"A"},{label:"Anormal",desc:"No puede o no lo intenta",v:"X"}]},
+      {id:"e11",tema:"Equilibrio · 11 de 13",ask:"Pídele:",say:"«Póngase de puntillas con los brazos estirados hacia arriba.»",hint:"Ponte a su lado. Es una de las pruebas más difíciles.",
+       opts:[{label:"Normal",desc:"Lo hace y se mantiene estable",v:"N"},{label:"Adaptada",desc:"Lo hace, pero necesita apoyarse en algo",v:"A"},{label:"Anormal",desc:"No puede o se tambalea",v:"X"}]},
+      {id:"e12",tema:"Equilibrio · 12 de 13",ask:"Pídele:",say:"Deja un bolígrafo en el suelo: «¿Me lo puede coger, por favor?»",hint:"Observa cómo se agacha y cómo se vuelve a levantar.",
+       opts:[{label:"Normal",desc:"Lo coge sin ayuda",v:"N"},{label:"Adaptada",desc:"Lo coge, pero se apoya para levantarse",v:"A"},{label:"Anormal",desc:"No puede o necesita varios intentos",v:"X"}]},
+      {id:"e13",tema:"Equilibrio · 13 de 13",ask:"Pídele:",say:"«Vuelva a sentarse en la silla.»",hint:"Observa si se sienta con suavidad o si se deja caer.",
+       opts:[{label:"Normal",desc:"Se sienta con un movimiento suave",v:"N"},{label:"Adaptada",desc:"Usa los brazos o se sienta de golpe",v:"A"},{label:"Anormal",desc:"Se deja caer o calcula mal la distancia",v:"X"}]},
+      {id:"m1",tema:"Marcha · 1 de 9",ask:"Pídele:",say:"«Camine hasta allí a su paso normal, dé la vuelta y vuelva.» (3-4 metros, con su bastón o andador si lo usa)",hint:"Puedes pedirle que camine varias veces para fijarte en todo. Ahora observa cómo empieza a andar.",
+       opts:[{label:"Normal",desc:"Empieza a caminar enseguida, sin dudar",v:"N"},{label:"Anormal",desc:"Duda o necesita varios intentos para empezar",v:"X"}]},
+      {id:"m2",tema:"Marcha · 2 de 9",ask:"Observa:",say:"La altura del paso.",hint:"Mira los pies: ¿los levanta o los arrastra?",
+       opts:[{label:"Normal",desc:"Levanta los pies sin arrastrarlos",v:"N"},{label:"Anormal",desc:"Arrastra los pies o los levanta demasiado",v:"X"}]},
+      {id:"m3",tema:"Marcha · 3 de 9",ask:"Observa:",say:"La longitud del paso.",hint:"Entre el talón de un pie y los dedos del otro debería haber más o menos un pie de distancia.",
+       opts:[{label:"Normal",desc:"Pasos de longitud normal",v:"N"},{label:"Anormal",desc:"Pasos más cortos de lo normal",v:"X"}]},
+      {id:"m4",tema:"Marcha · 4 de 9",ask:"Observa:",say:"Si los pasos son iguales con los dos pies.",hint:"Compara el pie derecho con el izquierdo.",
+       opts:[{label:"Normal",desc:"Pasos iguales con los dos pies",v:"N"},{label:"Anormal",desc:"Pasos desiguales o avanza con un solo pie",v:"X"}]},
+      {id:"m5",tema:"Marcha · 5 de 9",ask:"Observa:",say:"Si camina de forma continua.",hint:"Fíjate si se para o si apoya un pie entero antes de mover el otro.",
+       opts:[{label:"Normal",desc:"Camina de forma continua, sin pararse",v:"N"},{label:"Anormal",desc:"Se para o apoya un pie entero antes de mover el otro",v:"X"}]},
+      {id:"m6",tema:"Marcha · 6 de 9",ask:"Observa:",say:"Si camina en línea recta.",hint:"Imagina una línea en el suelo.",
+       opts:[{label:"Normal",desc:"Va recto",v:"N"},{label:"Anormal",desc:"Se desvía hacia un lado",v:"X"}]},
+      {id:"m7",tema:"Marcha · 7 de 9",ask:"Observa:",say:"El tronco y los brazos.",hint:"¿Va recto/a o inclinado/a? ¿Abre los brazos para no perder el equilibrio?",
+       opts:[{label:"Normal",desc:"Tronco recto, sin abrir los brazos",v:"N"},{label:"Anormal",desc:"Tronco inclinado o brazos abiertos para equilibrarse",v:"X"}]},
+      {id:"m8",tema:"Marcha · 8 de 9",ask:"Observa:",say:"La separación de los pies al caminar.",hint:"Fíjate en el ancho entre un pie y otro.",
+       opts:[{label:"Normal",desc:"Pies a una distancia normal",v:"N"},{label:"Anormal",desc:"Camina con los pies muy separados",v:"X"}]},
+      {id:"m9",tema:"Marcha · 9 de 9",ask:"Observa:",say:"Cómo se da la vuelta.",hint:"Mira si se para, duda o se tambalea al girar.",
+       opts:[{label:"Normal",desc:"Gira sin pararse ni tambalearse",v:"N"},{label:"Anormal",desc:"Duda, se para o se tambalea al girar",v:"X"}]}
+    ]
+  },
+  yesavage:{
+    name:"Yesavage", sub:"Estado de ánimo", icon:"💬", color:"var(--yesavage)", hex:"#d6336c",
+    intro:{
+      mide:"Si la persona puede tener síntomas de depresión. Es para mayores de 65 años.",
+      tips:["Lee cada pregunta tal cual, despacio y en un sitio tranquilo.","Pídele que responda pensando en la última semana.","Solo se responde sí o no. Si duda, pídele que elija la que más se acerque.","Si tiene problemas de memoria importantes, el resultado es menos fiable."]
+    },
+    items:[
+      {id:"y1",say:"En general, ¿está usted contento/a con su vida?"},
+      {id:"y2",say:"¿Ha dejado de hacer muchas de las cosas que antes le gustaban?",hint:"Aficiones, salir, tareas de casa, quedar con amistades…"},
+      {id:"y3",say:"¿Siente que su vida está vacía?"},
+      {id:"y4",say:"¿Se aburre a menudo?"},
+      {id:"y5",say:"¿Está de buen humor la mayor parte del tiempo?"},
+      {id:"y6",say:"¿Tiene miedo de que le pase algo malo?"},
+      {id:"y7",say:"¿Se siente feliz la mayor parte del tiempo?"},
+      {id:"y8",say:"¿Se siente a menudo desamparado/a, como si nadie le protegiera?"},
+      {id:"y9",say:"¿Prefiere quedarse en casa antes que salir y hacer cosas nuevas?"},
+      {id:"y10",say:"¿Cree que tiene más problemas de memoria que la mayoría de la gente?"},
+      {id:"y11",say:"¿Piensa que es estupendo estar vivo/a?"},
+      {id:"y12",say:"¿Se siente inútil en este momento?"},
+      {id:"y13",say:"¿Se siente con mucha energía?"},
+      {id:"y14",say:"¿Siente que ya no tiene esperanza?",hint:"Si responde que sí, comunícaselo a tu responsable o a la enfermera después de la valoración."},
+      {id:"y15",say:"¿Cree que la mayoría de la gente está mejor que usted?"}
+    ].map((it,i)=>({tema:`Pregunta ${i+1} de 15`,hint:it.hint||"Lee la pregunta tal cual. Solo vale «sí» o «no».",opts:YN,...it}))
+  }
+};
+const ORDER = ["katz","pfeiffer","downton","tinetti","yesavage"];
+
+/* =========================================================
+   CÁLCULO DE RESULTADOS
+   ========================================================= */
+function scoreKatz(a){
+  const keys=["bano","vestido","wc","movilidad","continencia","alimentacion"];
+  const names={bano:"baño",vestido:"vestido",wc:"uso del WC",movilidad:"movilidad",continencia:"continencia",alimentacion:"alimentación"};
+  const dep=keys.filter(k=>a[k]===1); const n=dep.length; const has=k=>dep.includes(k);
+  let g;
+  if(n===0)g="A"; else if(n===1)g="B"; else if(n===6)g="G";
+  else if(n===2&&has("bano"))g="C";
+  else if(n===3&&has("bano")&&has("vestido"))g="D";
+  else if(n===4&&has("bano")&&has("vestido")&&has("wc"))g="E";
+  else if(n===5&&has("bano")&&has("vestido")&&has("wc")&&has("movilidad"))g="F";
+  else g="H";
+  let lvl,cls;
+  if(n<=1){lvl="Sin incapacidad o incapacidad leve";cls="ok"}
+  else if(n<=3){lvl="Incapacidad moderada";cls="warn"}
+  else {lvl="Incapacidad severa";cls="bad"}
+  const depTxt=dep.map(k=>names[k]);
+  return {main:`Grado ${g}`,sub:`${n} ${n===1?"punto":"puntos"} de 6`,level:lvl,cls,
+    detail: n? `Necesita ayuda en: ${depTxt.join(", ")}.` : "Hace solo/a todas las actividades básicas.",
+    extra: g==="H"?"Grado H: depende en 2 o más actividades, pero no sigue el orden habitual de la escala.":"",
+    short:`${lvl.toLowerCase()} para las actividades básicas (grado ${g})`,data:{g,n,dep:depTxt}};
+}
+function scorePfeiffer(a){
+  let e=0; for(let i=1;i<=10;i++) if(a["p"+i]===1) e++;
+  const adj={bajo:1,medio:0,alto:-1}[a.edu]??0;
+  const cuts=[[2,"Valoración cognitiva normal","ok"],[4,"Deterioro cognitivo leve","warn"],[7,"Deterioro cognitivo moderado","bad"],[10,"Deterioro cognitivo severo","bad"]];
+  let r=cuts[3]; for(const c of cuts){ if(e<=c[0]+adj){r=c;break;} }
+  const eduTxt={bajo:"estudios elementales (se admite un error más)",medio:"estudios medios",alto:"estudios universitarios (se admite un error menos)"}[a.edu];
+  return {main:`${e} ${e===1?"error":"errores"}`,sub:"de 10 preguntas",level:r[1],cls:r[2],
+    detail:`Corregido según nivel de ${eduTxt}.`,extra:"",
+    short:r[1].toLowerCase(),data:{e,level:r[1]}};
+}
+function scoreDownton(a){
+  const meds=a.med||[]; const defs=a.def||[];
+  const medRisk=meds.filter(m=>["tranq","diur","hipo","park","antid"].includes(m)).length;
+  const otros=meds.includes("otros")?1:0;
+  const defN=defs.filter(d=>d!=="ninguno").length;
+  const orig=(a.caidas||0)+medRisk+defN+(a.mental||0)+(a.marcha==="insegura"?1:0);
+  const vari=(a.caidas||0)+medRisk+otros+defN+(a.mental||0)+(a.marcha&&a.marcha!=="normal"?1:0);
+  const alto=orig>=3;
+  return {main:`${orig} ${orig===1?"punto":"puntos"}`,sub:"versión original (máx. 11)",level:alto?"Riesgo alto de caídas":"Riesgo bajo de caídas",cls:alto?"bad":"ok",
+    detail:`Variante española: ${vari} puntos (${vari>=3?"riesgo alto":"riesgo bajo"}).`,
+    extra: alto?"Con 3 puntos o más hay que activar las medidas de prevención de caídas: calzado adecuado, buena iluminación, timbre a mano, acompañamiento y revisión de la medicación.":"",
+    short:alto?"riesgo alto de caídas":"riesgo bajo de caídas",data:{orig,vari,alto}};
+}
+function scoreTinetti(a){
+  if(a.__cannot) return {main:"No valorable",sub:"",level:"No se pudo realizar la prueba",cls:"grey",
+    detail:"La persona no puede mantenerse de pie, así que no se realizó la prueba por seguridad.",extra:"",short:"no valorable (no se mantiene de pie)",data:{cannot:true}};
+  let ex=0,exM=0,ad=0;
+  for(let i=1;i<=13;i++){ if(a["e"+i]==="X")ex++; if(a["e"+i]==="A")ad++; }
+  for(let i=1;i<=9;i++){ if(a["m"+i]==="X")exM++; }
+  const tot=ex+exM; const risk=tot>=3;
+  return {main:`${tot} ${tot===1?"anormalidad":"anormalidades"}`,sub:`Equilibrio: ${ex} · Marcha: ${exM}`,
+    level:risk?"Equilibrio y marcha alterados":"Equilibrio y marcha sin alteraciones importantes",cls:risk?"bad":"ok",
+    detail:`Respuestas «adaptadas» en equilibrio: ${ad}.`,
+    extra:risk?"3 o más anormalidades se relacionan con más riesgo de caídas.":"",
+    short:risk?`equilibrio y marcha alterados (${tot} anormalidades)`:"equilibrio y marcha sin alteraciones importantes",data:{tot,risk}};
+}
+function scoreYesavage(a){
+  const neg=[1,5,7,11,13]; let s=0,s5=0;
+  for(let i=1;i<=15;i++){
+    const v=a["y"+i]; const p=neg.includes(i)? (v==="no"?1:0) : (v==="si"?1:0);
+    s+=p; if([3,4,5,8,13].includes(i)) s5+=p;
+  }
+  const dep=s>=5;
+  return {main:`${s} ${s===1?"punto":"puntos"}`,sub:"de 15",level:dep?"Posible depresión":"Sin signos de depresión",cls:dep?"bad":"ok",
+    detail:`Versión corta de 5 preguntas: ${s5} ${s5===1?"punto":"puntos"} (${s5>=2?"posible depresión":"normal"}).`,
+    extra: a.y14==="si"?"Ha respondido que siente que no tiene esperanza: comunícalo a tu responsable o a la enfermera.":(dep?"Es un cribado: un resultado positivo hay que comunicarlo al profesional de referencia para que lo valore.":""),
+    short:dep?"posible depresión":"sin signos de depresión",data:{s,s5,dep,y14:a.y14==="si"}};
+}
+const SCORERS={katz:scoreKatz,pfeiffer:scorePfeiffer,downton:scoreDownton,tinetti:scoreTinetti,yesavage:scoreYesavage};
+
+/* =========================================================
+   ALMACENAMIENTO (en este navegador)
+   ========================================================= */
+const KEY="escalas_tapsd_v1";
+let DB={current:null,history:[]};
+let memoryOnly=false;
+function load(){ try{ const s=localStorage.getItem(KEY); if(s) DB=JSON.parse(s); }catch(e){ memoryOnly=true; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){ memoryOnly=true; } }
+load();
+
+/* =========================================================
+   INTERFAZ
+   ========================================================= */
+const $app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=iso=>new Date(iso).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric"});
+let state={view:"start",test:null,step:0,answers:{}};
+
+function setUserBox(){
+  const b=document.getElementById("userbox");
+  if(DB.current && state.view!=="start"){
+    b.innerHTML=`<span>👤 ${esc(DB.current.nombre)}</span><button onclick="goStart()">Salir</button>`;
+  } else b.innerHTML="";
+}
+function render(){
+  setUserBox();
+  ({start:viewStart,menu:viewMenu,intro:viewIntro,q:viewQuestion,result:viewResult,summary:viewSummary})[state.view]();
+  window.scrollTo(0,0);
+}
+function goStart(){ state={view:"start"}; render(); }
+function goMenu(){ state={view:"menu"}; render(); }
+
+/* ---------- Inicio ---------- */
+function viewStart(){
+  const cur=DB.current;
+  const hist=DB.history.slice().reverse();
+  $app.innerHTML=`
+  <div class="card">
+    <h2>Nueva valoración</h2>
+    <p class="muted">Escribe el nombre y los apellidos de la persona usuaria que vas a valorar.</p>
+    <label class="big" for="nombre">Nombre y apellidos del usuario/a</label>
+    <input type="text" id="nombre" placeholder="Ej.: Carmen Rodríguez Vilar" autocomplete="off">
+    <div style="margin-top:16px"><button class="btn full" id="start" disabled>Empezar valoración</button></div>
+    ${memoryOnly?`<div class="notice small">Este navegador no permite guardar datos. Los resultados se perderán al cerrar la página.</div>`:""}
+  </div>
+  ${cur?`<div class="card"><h3 style="margin-top:0">Valoración sin terminar</h3>
+    <div class="row between"><div><b>${esc(cur.nombre)}</b><br><span class="muted small">${fmtDate(cur.fecha)} · ${Object.keys(cur.results).length} de 5 test hechos</span></div>
+    <button class="btn sec" onclick="goMenu()">Continuar</button></div></div>`:""}
+  ${hist.length?`<div class="card"><h3 style="margin-top:0">Valoraciones terminadas en este dispositivo</h3>
+    ${hist.map(h=>`<div class="hist"><div><b>${esc(h.nombre)}</b><br><span class="muted small">${fmtDate(h.fecha)}</span></div>
+      <div class="row"><button class="btn sec" onclick="showHist('${h.id}')">Ver resumen</button><button class="btn ghost" onclick="delHist('${h.id}')">Borrar</button></div></div>`).join("")}
+  </div>`:""}`;
+  const inp=document.getElementById("nombre"), btn=document.getElementById("start");
+  inp.addEventListener("input",()=>btn.disabled=inp.value.trim().split(/\s+/).length<2);
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!btn.disabled) btn.click(); });
+  btn.onclick=()=>{
+    if(DB.current && Object.keys(DB.current.results).length && !confirm(`Hay una valoración sin terminar de ${DB.current.nombre}. ¿Empezar una nueva? La anterior se perderá.`)) return;
+    DB.current={id:String(Date.now()),nombre:inp.value.trim().replace(/\s+/g," "),fecha:new Date().toISOString(),results:{}};
+    save(); goMenu();
+  };
+  if(!cur) inp.focus();
+}
+function showHist(id){ state={view:"summary",histId:id}; render(); }
+function delHist(id){ if(!confirm("¿Borrar esta valoración?"))return; DB.history=DB.history.filter(h=>h.id!==id); save(); render(); }
+
+/* ---------- Menú ---------- */
+function viewMenu(){
+  const r=DB.current.results; const done=ORDER.filter(k=>r[k]).length;
+  $app.innerHTML=`
+  <div class="card" style="padding-bottom:14px">
+    <h2>¿Qué test quieres pasar?</h2>
+    <p class="muted" style="margin:0">Valoración de <b>${esc(DB.current.nombre)}</b> · ${done} de 5 hechos. Puedes hacerlos en el orden que quieras.</p>
+  </div>
+  <div class="grid">
+    ${ORDER.map(k=>{const t=TESTS[k];const res=r[k];
+      return `<button class="tile ${res?"done":""}" style="background:${t.color}" onclick="openTest('${k}')">
+        <div class="t-icon">${t.icon}</div>
+        <div><div class="t-name">${t.name}</div><div class="t-sub">${t.sub}</div></div>
+        <div class="t-status">${res?esc(res.main)+" · "+esc(res.level):"Pendiente"}</div>
+      </button>`}).join("")}
+  </div>
+  <div class="final-bar">
+    <button class="btn full" ${done<5?"disabled":""} onclick="finish()" style="background:#1d2433;padding:16px">Finalizar evaluación</button>
+    ${done<5?`<p class="muted small" style="text-align:center;margin:8px 0 0">Se activa cuando hayas pasado los 5 test.</p>`:""}
+  </div>`;
+}
+function openTest(k){
+  const prev=DB.current.results[k];
+  if(prev && !confirm(`Ya hiciste el test de ${TESTS[k].name} (${prev.main}). ¿Quieres repetirlo?`)) return;
+  state={view:"intro",test:k,step:0,answers:{}}; render();
+}
+
+/* ---------- Intro del test ---------- */
+function viewIntro(){
+  const t=TESTS[state.test];
+  $app.innerHTML=`
+  <div class="card" style="border-top:8px solid ${t.color}">
+    <div class="qtopic" style="color:${t.hex}">${t.icon} ${t.sub}</div>
+    <h2>Test de ${t.name}</h2>
+    <h3>¿Qué mide?</h3><p>${t.intro.mide}</p>
+    <h3>Antes de empezar</h3>
+    <ul class="clean">${t.intro.tips.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <p class="muted small">${t.items.length} preguntas. Debajo de cada una tienes una <b>pista</b> por si dudas.</p>
+    <div class="navq"><button class="btn sec" onclick="goMenu()">Volver al menú</button>
+      <button class="btn" style="background:${t.color}" onclick="state.view='q';render()">Empezar</button></div>
+    ${t.intro.cannot?`<div style="margin-top:14px;text-align:right"><button class="btn ghost" onclick="cannotDo()">No se puede realizar (no se mantiene de pie)</button></div>`:""}
+  </div>`;
+}
+function cannotDo(){
+  if(!confirm("¿Confirmas que la persona no puede mantenerse de pie y no se hace la prueba?"))return;
+  state.answers={__cannot:true}; finishTest();
+}
+
+/* ---------- Pregunta ---------- */
+function viewQuestion(){
+  const t=TESTS[state.test]; const it=t.items[state.step]; const a=state.answers[it.id];
+  const pct=Math.round(state.step/t.items.length*100);
+  const isSel=o=> it.multi ? (a||[]).includes(o.v) : a===o.v;
+  $app.innerHTML=`
+  <div class="card" style="--c:${t.hex}">
+    <div class="row between"><div class="qtopic" style="color:${t.hex}">${t.name} · ${esc(it.tema||"")}</div><span class="muted small">${state.step+1} / ${t.items.length}</span></div>
+    <div class="progress"><div style="width:${pct}%;background:${t.color}"></div></div>
+    <div class="ask">${it.ask||"Pregúntale:"}</div>
+    <p class="say" style="border-left-color:${t.hex}">${esc(it.say)}</p>
+    ${it.hint?`<button class="hintbtn" onclick="document.getElementById('hint').classList.toggle('show')">💡 Pista</button>
+      <div class="hint" id="hint">${esc(it.hint)}</div>`:""}
+    ${it.multi?`<p class="muted small" style="margin:14px 0 0">Puedes marcar varias opciones.</p>`:""}
+    <div class="opts">
+      ${it.opts.map((o,i)=>`<button class="opt ${it.multi?"multi":""} ${isSel(o)?"sel":""}" onclick="pick(${i})">
+        <span class="dot"></span><span><b>${esc(o.label)}</b>${o.desc?`<span class="d">${esc(o.desc)}</span>`:""}</span></button>`).join("")}
+    </div>
+    <div class="navq">
+      <button class="btn sec" onclick="back()">${state.step===0?"Volver":"Anterior"}</button>
+      <button class="btn" style="background:${t.color}" id="next" ${answered(it)?"":"disabled"} onclick="next()">${state.step===t.items.length-1?"Ver resultado":"Siguiente"}</button>
+    </div>
+  </div>`;
+}
+function answered(it){ const a=state.answers[it.id]; return it.multi ? (a&&a.length>0) : a!==undefined; }
+function pick(i){
+  const it=TESTS[state.test].items[state.step]; const o=it.opts[i];
+  if(it.multi){
+    let a=state.answers[it.id]||[];
+    if(o.excl) a = a.includes(o.v)?[]:[o.v];
+    else { a=a.filter(v=>!it.opts.find(x=>x.v===v&&x.excl)); a = a.includes(o.v)? a.filter(v=>v!==o.v) : [...a,o.v]; }
+    state.answers[it.id]=a; viewQuestion();
+  } else {
+    state.answers[it.id]=o.v; viewQuestion();
+    setTimeout(()=>{ if(state.view==="q" && TESTS[state.test].items[state.step]===it) next(); },280);
+  }
+}
+function next(){
+  const t=TESTS[state.test];
+  if(!answered(t.items[state.step]))return;
+  if(state.step<t.items.length-1){ state.step++; render(); } else finishTest();
+}
+function back(){ if(state.step===0){ state.view="intro"; } else state.step--; render(); }
+function finishTest(){
+  const k=state.test; const res=SCORERS[k](state.answers);
+  DB.current.results[k]={...res,answers:state.answers,fecha:new Date().toISOString()};
+  save(); state.view="result"; render();
+}
+
+/* ---------- Resultado ---------- */
+function viewResult(){
+  const t=TESTS[state.test]; const r=DB.current.results[state.test];
+  const remaining=ORDER.filter(k=>!DB.current.results[k]);
+  $app.innerHTML=`
+  <div class="card" style="border-top:8px solid ${t.color};text-align:center">
+    <div class="qtopic" style="color:${t.hex}">Resultado · Test de ${t.name}</div>
+    <div class="result-big" style="color:${t.hex}">${esc(r.main)}</div>
+    <div class="muted">${esc(r.sub)}</div>
+    <p style="margin:14px 0"><span class="badge b-${r.cls}">${esc(r.level)}</span></p>
+    <p>${esc(r.detail)}</p>
+    ${r.extra?`<div class="info" style="text-align:left">${esc(r.extra)}</div>`:""}
+    <p class="muted small">✔ Resultado guardado.</p>
+    <div class="navq" style="justify-content:center">
+      <button class="btn" onclick="goMenu()">${remaining.length?`Volver al menú (faltan ${remaining.length})`:"Volver al menú y finalizar"}</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Finalizar y resumen ---------- */
+function finish(){
+  const cur=DB.current; cur.finalizada=new Date().toISOString();
+  DB.history=DB.history.filter(h=>h.id!==cur.id); DB.history.push(cur);
+  const id=cur.id; DB.current=null; save();
+  state={view:"summary",histId:id}; render();
+}
+function buildSummary(ev){
+  const r=ev.results; const nombre=ev.nombre.split(" ")[0];
+  const k=r.katz, p=r.pfeiffer, d=r.downton, t=r.tinetti, y=r.yesavage;
+  const caidaAlta = d.data.alto || (t.data.risk) || t.data.cannot;
+  const lista=a=>a.length>1? a.slice(0,-1).join(", ")+" y "+a[a.length-1] : a.join("");
+  let txt=`${ev.nombre} presenta ${k.short}`;
+  if(k.data.n) txt+=`, con necesidad de ayuda en ${lista(k.data.dep)}`;
+  txt+=". ";
+  txt+= p.cls==="ok" ? "La memoria y la orientación están conservadas. " : `En memoria y orientación presenta ${p.short}. `;
+  if(t.data.cannot) txt+=`No puede mantenerse de pie y tiene ${d.short}. `;
+  else txt+=`Tiene ${d.short} y ${t.short}. `;
+  txt+= y.data.dep ? "El cribado del estado de ánimo indica posible depresión." : "No presenta signos de depresión en el cribado del estado de ánimo.";
+  const alerts=[];
+  if(caidaAlta) alerts.push("Riesgo de caídas: aplicar medidas de prevención (calzado cerrado, buena iluminación, retirar obstáculos, timbre a mano, acompañamiento en los desplazamientos).");
+  if(k.data.n>=1) alerts.push(`Apoyo en las actividades básicas de la vida diaria: ${lista(k.data.dep)}.`);
+  if(p.cls!=="ok") alerts.push("Deterioro cognitivo: dar instrucciones sencillas, de una en una, mantener rutinas y supervisar la medicación.");
+  if(y.data.dep) alerts.push("Posible depresión: comunicarlo al profesional de referencia y fomentar actividades y contacto social.");
+  if(y.data.y14) alerts.push("Ha respondido que siente que no tiene esperanza: comunicarlo hoy a la enfermera o al responsable.");
+  if(p.data.level.includes("moderado")||p.data.level.includes("severo")) alerts.push("Con este grado de deterioro cognitivo, el resultado de Yesavage es poco fiable.");
+  return {txt,alerts};
+}
+function viewSummary(){
+  const ev=DB.history.find(h=>h.id===state.histId);
+  if(!ev){ goStart(); return; }
+  const s=buildSummary(ev);
+  $app.innerHTML=`
+  <div class="card">
+    <div class="row between">
+      <div><div class="qtopic muted">Resumen de la valoración</div><h2>${esc(ev.nombre)}</h2>
+      <div class="muted small">Fecha: ${fmtDate(ev.fecha)}</div></div>
+    </div>
+    <h3>Situación de la persona</h3>
+    <p>${esc(s.txt)}</p>
+    ${s.alerts.length?`<h3>A tener en cuenta</h3><ul class="clean">${s.alerts.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:`<div class="info">No se detectan áreas de riesgo importantes en esta valoración.</div>`}
+    <h3>Resultados por test</h3>
+    <table class="sum"><tr><th>Test</th><th>Resultado</th><th>Interpretación</th></tr>
+      ${ORDER.map(k=>{const r=ev.results[k];const t=TESTS[k];
+        return `<tr><td><b style="color:${t.hex}">${t.icon} ${t.name}</b><br><span class="muted small">${t.sub}</span></td>
+        <td>${esc(r.main)}<br><span class="muted small">${esc(r.sub)}</span></td>
+        <td><span class="badge b-${r.cls}" style="font-size:13px">${esc(r.level)}</span></td></tr>`}).join("")}
+    </table>
+    <p class="muted small">Herramienta de práctica para el aula. Los resultados los interpreta siempre el profesional sanitario de referencia.</p>
+    <div class="row noprint" style="margin-top:16px">
+      <button class="btn" onclick="window.print()">Imprimir o guardar en PDF</button>
+      <button class="btn sec" onclick="goStart()">Ir al inicio</button>
+    </div>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
